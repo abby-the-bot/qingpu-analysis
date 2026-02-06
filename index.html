@@ -616,6 +616,25 @@
             
             const annualCommission = annualRevenue * commissionRate;
             
+            // 計算成本
+            // 人事成本：每場 ceil(售桌數 ÷ 4) × 3,500元
+            let totalLaborCost = 0;
+            sessions.forEach(s => {
+                const soldTables = seat.tables * s.rate;
+                const staffPerSession = Math.ceil(soldTables / 4);
+                const laborCostPerSession = staffPerSession * 3500;
+                totalLaborCost += laborCostPerSession * s.count;
+            });
+            const laborCostWan = totalLaborCost / 10000;
+            
+            // 其他成本：餐飲收入 × 59.6%
+            const otherCostRate = 0.596;
+            const otherCostWan = foodRevenueWan * otherCostRate;
+            
+            // 淨利：餐飲收入 - 抽成 - 人事 - 其他成本
+            const netProfitWan = foodRevenueWan - annualCommission - laborCostWan - otherCostWan;
+            const netProfitRate = (netProfitWan / foodRevenueWan * 100);
+            
             document.getElementById('scenario-tbody').innerHTML = tbody;
             document.getElementById('scenario-summary').innerHTML = `
                 <div class="big-number">
@@ -632,6 +651,21 @@
                     <div class="label">年度抽成（付樂天）</div>
                     <div class="value">${annualCommission.toFixed(0)}萬</div>
                     <div class="detail">${(commissionRate * 100).toFixed(0)}% (基於餐飲收入)</div>
+                </div>
+                <div class="big-number">
+                    <div class="label">人事成本</div>
+                    <div class="value">${laborCostWan.toFixed(1)}萬</div>
+                    <div class="detail">4桌/人，每人$3,500</div>
+                </div>
+                <div class="big-number">
+                    <div class="label">其他成本</div>
+                    <div class="value">${otherCostWan.toFixed(0)}萬</div>
+                    <div class="detail">59.6% of revenue</div>
+                </div>
+                <div class="big-number" style="background: ${netProfitWan >= 0 ? '#f0fff4' : '#fff5f5'};">
+                    <div class="label">淨利（扣抽成後）</div>
+                    <div class="value" style="color: ${netProfitWan >= 0 ? '#38a169' : '#e53e3e'};">${netProfitWan.toFixed(0)}萬</div>
+                    <div class="detail">淨利率 ${netProfitRate.toFixed(1)}%</div>
                 </div>
             `;
         }
