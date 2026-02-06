@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 青埔大樂熱炒 - 營收試算分析</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Arial', 'Microsoft JhengHei', sans-serif; line-height: 1.6; background: linear-gradient(135deg, #C8102E 0%, #8B0000 100%); padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        h1 { color: #2d3748; margin-bottom: 20px; text-align: center; font-size: 28px; }
+        h2 { color: #4a5568; margin-top: 40px; margin-bottom: 20px; border-bottom: 3px solid #C8102E; padding-bottom: 10px; }
+        h3 { color: #718096; margin-top: 30px; margin-bottom: 15px; }
+        
+        .metadata { background: #f7fafc; padding: 15px; border-radius: 8px; margin-bottom: 30px; display: flex; gap: 30px; flex-wrap: wrap; }
+        .metadata-item { flex: 1; min-width: 200px; }
+        
+        .commission-section { background: #edf2f7; padding: 25px; border-radius: 10px; margin: 30px 0; }
+        .commission-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; margin-top: 20px; }
+        .commission-card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .commission-card h4 { color: #C8102E; margin-bottom: 15px; font-size: 20px; }
+        .commission-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .commission-table th, .commission-table td { padding: 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        .commission-table th { background: #f7fafc; font-weight: 600; color: #4a5568; }
+        .commission-table .highlight { background: #fff5f5; font-weight: 600; border: 2px solid #fc8181; }
+        .commission-table .positive { color: #38a169; }
+        .commission-table .negative { color: #e53e3e; }
+        
+        .calculator { background: #f0f4f8; padding: 25px; border-radius: 12px; margin: 25px 0; }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-weight: 600; color: #2d3748; margin-bottom: 8px; }
+        .slider-container { width: 100%; margin-top: 10px; }
+        .slider-container input[type="range"] { width: 100%; height: 8px; border-radius: 5px; background: #cbd5e0; outline: none; }
+        .slider-container input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #C8102E; cursor: pointer; }
+        .slider-container input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #C8102E; cursor: pointer; }
+        .slider-value { text-align: center; font-size: 24px; font-weight: 700; color: #C8102E; margin-top: 10px; }
+        
+        .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
+        .result-card { background: white; padding: 15px; border-radius: 8px; text-align: center; }
+        .result-card .label { font-size: 14px; color: #718096; margin-bottom: 5px; }
+        .result-card .value { font-size: 24px; font-weight: 700; color: #2d3748; }
+        .result-card .sub { font-size: 12px; color: #a0aec0; margin-top: 5px; }
+        
+        .interactive-section { background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%); padding: 30px; border-radius: 12px; margin: 30px 0; }
+        .button-group { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+        .button-group button { padding: 12px 24px; border: 2px solid #cbd5e0; background: white; border-radius: 8px; cursor: pointer; font-size: 14px; transition: all 0.3s; }
+        .button-group button:hover { background: #f7fafc; }
+        .button-group button.active { background: #C8102E; color: white; border-color: #C8102E; font-weight: 600; }
+        .preset-btn { padding: 6px 14px; border: 2px solid #cbd5e0; background: white; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s; }
+        .preset-btn:hover { background: #f7fafc; }
+        
+        .scenario-results { background: white; padding: 25px; border-radius: 12px; margin-top: 20px; }
+        .big-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .big-number { text-align: center; padding: 15px; background: #f7fafc; border-radius: 8px; }
+        .big-number .label { font-size: 12px; color: #718096; margin-bottom: 5px; }
+        .big-number .value { font-size: 28px; font-weight: 700; color: #C8102E; }
+        .big-number .detail { font-size: 14px; color: #a0aec0; margin-top: 5px; }
+        
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
+        th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f7fafc; font-weight: 600; color: #4a5568; font-size: 13px; }
+        tr:hover { background: #f7fafc; }
+        td:nth-child(4) { font-family: 'Courier New', monospace; color: #C8102E; font-size: 11px; }
+        
+        .toc { background: #f7fafc; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .toc ul { list-style: none; }
+        .toc li { margin: 8px 0; }
+        .toc a { color: #C8102E; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            h1 { font-size: 22px; }
+            .commission-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>2026 青埔大樂熱炒 - 營收試算分析</h1>
+        
+        <div class="metadata">
+            <div class="metadata-item">
+                <div>📅 <strong>報告日期：</strong>2026-02-06</div>
+            </div>
+            <div class="metadata-item">
+                <div>📊 <strong>資料來源：</strong>2025 快樂炒營運數據</div>
+            </div>
+        </div>
+        
+        <section id="commission" class="commission-section">
+            <h2>💰 抽成回饋設計</h2>
+            
+            <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                <h4>📋 背景說明</h4>
+                <ul style="margin-left: 20px; color: #4a5568;">
+                    <li>原樂天抽成15%</li>
+                    <li>新提案結構：<strong>基本抽成 8% + 回饋 1-9%（給樂天）</strong></li>
+                    <li>總抽成範圍：<strong>9% ~ 17%</strong></li>
+                    <li>機制：<strong>營業額越高 → 回饋越多 → 總抽成越高</strong></li>
+                </ul>
+            </div>
+            
+            <div class="commission-grid">
+                <div class="commission-card">
+                    <h4>原方案：固定15%</h4>
+                    <p style="color: #718096; margin-bottom: 15px;">樂天原抽成方式，固定比例，簡單明瞭</p>
+                    <table class="commission-table">
+                        <thead>
+                            <tr>
+                                <th>年營業額</th>
+                                <th>抽成比例</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>不限</td>
+                                <td><strong>15%</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="commission-card">
+                    <h4>階梯方案：8% + 營收回饋</h4>
+                    <p style="color: #718096; margin-bottom: 15px;">基本8% + 按營收級距回饋，營收越高回饋越多</p>
+                    <table class="commission-table">
+                        <thead>
+                            <tr>
+                                <th>年營業額（萬）</th>
+                                <th>總抽成</th>
+                                <th>差異</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>&lt; 300</td><td>8%</td><td class="positive">+7%</td></tr>
+                            <tr><td>300 - 330</td><td>10%</td><td class="positive">+5%</td></tr>
+                            <tr><td>330 - 360</td><td>12%</td><td class="positive">+3%</td></tr>
+                            <tr><td>360 - 390</td><td>14%</td><td class="positive">+1%</td></tr>
+                            <tr><td>390 - 420</td><td>16%</td><td class="negative">-1%</td></tr>
+                            <tr class="highlight"><td>&gt; 420 🐉</td><td>17%</td><td class="negative">-2%</td></tr>
+                        </tbody>
+                    </table>
+                    <p style="color: #38a169; font-size: 14px; margin-top: 10px; font-weight: 600;">
+                        ✓ 預估 360萬 → 總抽成 14%，差異 +1%
+                    </p>
+                </div>
+            </div>
+        </section>
+        
+        <section class="calculator">
+            <h3>🧮 抽成試算器</h3>
+            <div class="input-group">
+                <label for="revenue-slider">年營業額（萬）：</label>
+                <div class="slider-container">
+                    <input type="range" id="revenue-slider" min="200" max="600" step="10" value="360">
+                    <div class="slider-value" id="slider-value">360 萬</div>
+                </div>
+            </div>
+            <div class="result-grid" id="calc-results"></div>
+            
+            <div style="background: #f7fafc; padding: 15px; border-radius: 8px; margin-top: 20px; font-size: 14px; color: #718096;">
+                <strong style="color: #2d3748;">💡 抽成計算說明：</strong><br>
+                階梯方案根據年營業額級距計算抽成率（8%~17%），年度抽成 = 年營收 × 抽成率。
+            </div>
+        </section>
+        
+        <section id="interactive" class="interactive-section">
+            <h2>🎛️ 營收情境分析（含抽成）</h2>
+            <p style="color: #4a5568; margin-bottom: 20px;">點選按鈕切換不同情境，即時查看財務預估（含抽成）：</p>
+            
+            <div style="margin-bottom: 25px;">
+                <h4 style="color: #2d3748; margin-bottom: 10px;">📊 桌銷率情境：</h4>
+                <div class="button-group">
+                    <button class="scenario-btn" data-type="scenario" data-value="conservative">保守（歷史最低）</button>
+                    <button class="scenario-btn active" data-type="scenario" data-value="median">中位數（歷史中位數）</button>
+                    <button class="scenario-btn" data-type="scenario" data-value="average">平均（歷史平均）</button>
+                    <button class="scenario-btn" data-type="scenario" data-value="optimistic">樂觀（歷史最高）</button>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 25px;">
+                <h4 style="color: #2d3748; margin-bottom: 10px;">💰 定價方案：</h4>
+                <div class="button-group">
+                    <button class="scenario-btn" data-type="pricing" data-value="plan2">平日600 / 假日800</button>
+                    <button class="scenario-btn active" data-type="pricing" data-value="plan1">平日650 / 假日850</button>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 25px;">
+                <h4 style="color: #2d3748; margin-bottom: 10px;">🪑 桌位配置：</h4>
+                <div class="button-group">
+                    <button class="scenario-btn" data-type="seats" data-value="original">原桌位（32桌）</button>
+                    <button class="scenario-btn active" data-type="seats" data-value="c">C方案（19桌）</button>
+                </div>
+                <div id="extra-slider-section" style="margin-top: 15px; padding: 15px; background: #f0f4f8; border-radius: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <span style="font-weight: 600; color: #4a5568;">加人比例：<span id="extra-percent-display" style="color: #C8102E;">0%</span></span>
+                        <span style="color: #718096; font-size: 14px;">（+<span id="extra-people-display">0</span>人）</span>
+                    </div>
+                    <input type="range" id="extra-slider" min="0" max="100" value="0" style="width: 100%; height: 8px; border-radius: 5px; cursor: pointer;">
+                    <div style="display: flex; justify-content: space-between; font-size: 12px; color: #a0aec0; margin-top: 5px;">
+                        <span>0%</span>
+                        <span>50%</span>
+                        <span>100% (+50人)</span>
+                    </div>
+                    <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+                        <span style="color: #718096; font-size: 13px; line-height: 32px;">快速選擇：</span>
+                        <button type="button" onclick="setExtraPreset(0)" class="preset-btn">0%</button>
+                        <button type="button" onclick="setExtraPreset(10)" class="preset-btn" style="border-color: #3182ce; color: #3182ce;">+10%</button>
+                        <button type="button" onclick="setExtraPreset(30)" class="preset-btn" style="border-color: #d69e2e; color: #d69e2e;">+30%</button>
+                        <button type="button" onclick="setExtraPreset(60)" class="preset-btn" style="border-color: #38a169; color: #38a169;">+60%</button>
+                        <button type="button" onclick="setExtraPreset(100)" class="preset-btn" style="border-color: #e53e3e; color: #e53e3e;">MAX</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 25px;">
+                <h4 style="color: #2d3748; margin-bottom: 10px;">🏷️ 抽成方案：</h4>
+                <div class="button-group">
+                    <button class="scenario-btn" data-type="commission" data-value="original">原方案（15%）</button>
+                    <button class="scenario-btn active" data-type="commission" data-value="ladder">階梯方案</button>
+                </div>
+            </div>
+            
+            <div class="scenario-results">
+                <h3>📈 即時計算結果</h3>
+                <div class="big-numbers" id="scenario-summary"></div>
+                <table id="scenario-table">
+                    <thead>
+                        <tr>
+                            <th>場次類型</th>
+                            <th>場數</th>
+                            <th>桌銷率</th>
+                            <th>計算公式</th>
+                            <th>單場餐飲收入</th>
+                            <th>單場票價收入</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scenario-tbody"></tbody>
+                </table>
+                <div style="background: #f7fafc; padding: 15px; border-radius: 8px; margin-top: 15px; font-size: 14px; color: #718096;">
+                    <strong style="color: #2d3748;">💡 計算邏輯：</strong><br>
+                    • <strong>餐飲收入：</strong>(基礎140人 + 加人) × 餐飲價（方案A: 平日$600/假日$800，方案B: 平日$650/假日$850）<br>
+                    • <strong>票價總計：</strong>原始桌位140人 × 票價（平日$450 / 假日$600）<br>
+                    • <strong>加人票價總計：</strong>加人人數 × 票價（平日$450 / 假日$600）<br>
+                    • <strong>單場票價收入：</strong>總人數 × 票價<br>
+                    • <strong>年度抽成</strong> = 餐飲收入 × 抽成率（階梯查表）<br>
+                </div>
+            </div>
+        </section>
+        
+        <div class="toc">
+            <h3>📑 完整報告目錄</h3>
+            <ul>
+                <li><a href="#commission">💰 抽成回饋設計</a></li>
+                <li><a href="#interactive">🎛️ 營收情境分析</a></li>
+                <li><a href="#facts">1. 事實基礎 - 2025 歷史數據</a></li>
+                <li><a href="#assumptions">2. 試算假設條件</a></li>
+                <li><a href="#methodology">3. 計算方法說明</a></li>
+            </ul>
+        </div>
+        
+        <section id="facts">
+            <h2>1. 事實基礎 - 2025 賽季數據</h2>
+            <h3>📊 2025 實際營運數據（49 場）</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>場次類型</th>
+                        <th>場數</th>
+                        <th>最低</th>
+                        <th>平均</th>
+                        <th>中位數</th>
+                        <th>最高</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>平日一~四</td><td>16</td><td>6.3%</td><td>33.1%</td><td>25.4%</td><td>100%</td></tr>
+                    <tr><td>週五</td><td>9</td><td>2.8%</td><td>63.8%</td><td>64.1%</td><td>100%</td></tr>
+                    <tr><td>週六</td><td>10</td><td>34.5%</td><td>90.5%</td><td>100%</td><td>100%</td></tr>
+                    <tr><td>週日</td><td>11</td><td>31.0%</td><td>84.3%</td><td>100%</td><td>107.7%</td></tr>
+                    <tr><td>連假非六日</td><td>1</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 15px; color: #4a5568;"><strong>* 2025 總餐飲收入：</strong>2,980,948 元（49 場）</p>
+        </section>
+        
+        <section id="assumptions">
+            <h2>2. 試算假設條件</h2>
+            
+            <h3>💰 定價方案</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>方案</th>
+                        <th>收費項目</th>
+                        <th>對象</th>
+                        <th>平日</th>
+                        <th>假日</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="background: #f0fff4;"><td rowspan="2"><strong>方案A</strong></td><td>餐飲</td><td>所有人（基礎140 + 加人）</td><td>$600</td><td>$800</td></tr>
+                    <tr style="background: #f0fff4;"><td>票價</td><td>所有人（基礎140 + 加人）</td><td>$450</td><td>$600</td></tr>
+                    <tr><td rowspan="2"><strong>方案B</strong></td><td>餐飲</td><td>所有人（基礎140 + 加人）</td><td>$650</td><td>$850</td></tr>
+                    <tr><td>票價</td><td>所有人（基礎140 + 加人）</td><td>$450</td><td>$600</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top: 10px; color: #718096; font-size: 14px;">
+                * 票價分為「原始桌位票價」（140人）和「加人票價」（最多54人）兩部分統計
+            </p>
+            <p style="margin-top: 5px; color: #718096; font-size: 14px;">
+                * 餐飲收入和票價收入分開計算，抽成只基於餐飲收入
+            </p>
+            
+            <h3>🪑 桌位配置</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>配置</th>
+                        <th>桌數</th>
+                        <th>基礎 + 加人</th>
+                        <th>總容量</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>原桌位</td><td>32桌</td><td>142人</td><td>-</td></tr>
+                    <tr style="background: #f0fff4;"><td colspan="4"><strong>C方案桌位明細（19桌）</strong></td></tr>
+                    <tr><td style="padding-left: 20px;">四人桌</td><td>3桌</td><td>12人</td><td>-</td></tr>
+                    <tr><td style="padding-left: 20px;">五人桌</td><td>4桌</td><td>20人</td><td>總共+2人</td></tr>
+                    <tr><td style="padding-left: 20px;">八人桌</td><td>6桌</td><td>48人</td><td>每桌+4人</td></tr>
+                    <tr><td style="padding-left: 20px;">十人桌</td><td>6桌</td><td>60人</td><td>每桌+4人</td></tr>
+                    <tr style="background: #f0fff4; font-weight: 600;"><td style="padding-left: 20px;">C方案合計</td><td>19桌</td><td>140人</td><td>最多+50人</td></tr>
+                </tbody>
+            </table>
+            
+            <h3>📅 2026年賽程資料統計</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>類型</th>
+                        <th>場數</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>平日一~四</td><td>21 場</td></tr>
+                    <tr><td>週五</td><td>8 場</td></tr>
+                    <tr><td>週六</td><td>10 場</td></tr>
+                    <tr><td>週日</td><td>11 場</td></tr>
+                    <tr><td>連假非六日</td><td>2 場</td></tr>
+                    <tr><td><strong>總計</strong></td><td><strong>52 場/球季（年）</strong></td></tr>
+                </tbody>
+            </table>
+        </section>
+        
+        <section id="methodology">
+            <h2>3. 計算方法說明</h2>
+            <h3>📐 營收計算公式</h3>
+            <p style="margin: 15px 0; color: #4a5568; font-weight: 600;">核心公式：</p>
+            <div style="background: #f7fafc; padding: 15px; border-left: 4px solid #C8102E; margin: 15px 0;">
+                <p style="color: #2d3748; font-weight: 600; margin-bottom: 10px;">總人數 = 桌銷率 × 基礎人數 + 桌銷率 × (可加人數 × 加人比例)</p>
+                <p style="color: #718096; font-size: 14px;"><strong>餐飲收入</strong> = 總人數 × 餐飲價</p>
+                <p style="color: #718096; font-size: 14px;"><strong>票價總計</strong> = 基礎人數 × 票價</p>
+                <p style="color: #718096; font-size: 14px;"><strong>加人票價總計</strong> = 加人人數 × 票價</p>
+                <p style="color: #718096; font-size: 14px;"><strong>單場票價收入</strong> = 總人數 × 票價</p>
+                <p style="color: #718096; font-size: 14px; margin-top: 5px;">抽成只基於餐飲收入</p>
+            </div>
+            
+            <h4 style="color: #C8102E; margin-top: 20px;">📋 計算範例（C方案+30%，桌銷率80%，假日）</h4>
+            <div style="background: #edf2f7; padding: 20px; border-radius: 8px; margin: 15px 0;">
+                <p style="color: #4a5568; line-height: 2;">
+                    <strong>步驟 1：</strong>計算總人數<br>
+                    • 基礎人數：0.8 × 140 = 112人<br>
+                    • 加人人數：0.8 × (54 × 0.3) = 12.96人<br>
+                    • 總人數：112 + 12.96 = <strong>124.96人</strong>
+                </p>
+                <p style="color: #4a5568; line-height: 2; margin-top: 10px;">
+                    <strong>步驟 2：</strong>計算餐飲收入<br>
+                    = 總人數 × 餐飲價<br>
+                    = 124.96 × 850<br>
+                    = <strong>106,216 元</strong>
+                </p>
+                <p style="color: #4a5568; line-height: 2; margin-top: 10px;">
+                    <strong>步驟 3：</strong>計算票價收入<br>
+                    • 原始桌位票價：112 × 600 = <strong>67,200 元</strong><br>
+                    • 加人票價：12.96 × 600 = <strong>7,776 元</strong><br>
+                    • 單場票價收入：124.96 × 600 = <strong>74,976 元</strong>
+                </p>
+                <p style="color: #4a5568; line-height: 2; margin-top: 10px;">
+                    <strong>說明：</strong><br>
+                    • 餐飲收入：全部人 × 餐飲價<br>
+                    • 票價總計：原始140人的票價<br>
+                    • 加人票價總計：加人的票價<br>
+                    • 單場票價收入：總人數 × 票價<br>
+                    • 抽成只基於餐飲收入
+                </p>
+            </div>
+            
+            <p style="margin: 15px 0; color: #4a5568; font-weight: 600;">球季總計：</p>
+            <ul style="margin-left: 20px; color: #4a5568; line-height: 2;">
+                <li><strong>年度營收（球季）</strong> = Σ (各類場次營收 × 場數)</li>
+            </ul>
+            
+            <h3 style="margin-top: 25px;">💰 抽成計算</h3>
+            <ul style="margin-left: 20px; color: #4a5568; line-height: 2;">
+                <li><strong>全年營收加總，包含加購</strong>（52場/球季）</li>
+                <li><strong>原方案：</strong>固定 15%</li>
+                <li><strong>階梯方案：</strong>根據年營收級距，8% ~ 17%</li>
+                <li><strong>年度抽成</strong> = 年營收 × 抽成率</li>
+            </ul>
+        </section>
+    </div>
+    
+    <script>
+        // 抽成計算函數（階梯方案）
+        function getLadderCommission(revenue) {
+            if (revenue < 300) return 0.08;
+            if (revenue < 330) return 0.10;
+            if (revenue < 360) return 0.12;
+            if (revenue < 390) return 0.14;
+            if (revenue < 420) return 0.16;
+            return 0.17;
+        }
+        
+        // 抽成試算器（滑桿版）
+        const slider = document.getElementById('revenue-slider');
+        const sliderValue = document.getElementById('slider-value');
+        
+        slider.addEventListener('input', function() {
+            sliderValue.textContent = this.value + ' 萬';
+            updateCalculator();
+        });
+        
+        function updateCalculator() {
+            const annualRevenue = parseFloat(slider.value) || 0; // 年營收
+            const resultsDiv = document.getElementById('calc-results');
+            
+            // 原方案
+            const originalRate = 0.15;
+            const originalCommission = annualRevenue * originalRate;
+            
+            // 階梯方案
+            const ladderRate = getLadderCommission(annualRevenue);
+            const ladderCommission = annualRevenue * ladderRate;
+            
+            const diff = originalCommission - ladderCommission;
+            const diffPercent = (originalRate - ladderRate) * 100;
+            
+            resultsDiv.innerHTML = `
+                <div class="result-card">
+                    <div class="label">原方案（15%）</div>
+                    <div class="value">${originalCommission.toFixed(1)}萬</div>
+                    <div class="sub">年營收 ${annualRevenue}萬 × 15%</div>
+                </div>
+                <div class="result-card">
+                    <div class="label">階梯方案</div>
+                    <div class="value">${ladderCommission.toFixed(1)}萬</div>
+                    <div class="sub">年營收 ${annualRevenue}萬 × ${(ladderRate * 100).toFixed(0)}%</div>
+                </div>
+                <div class="result-card">
+                    <div class="label">差異</div>
+                    <div class="value" style="color: ${diff > 0 ? '#38a169' : '#e53e3e'}">
+                        ${diff > 0 ? '+' : ''}${diff.toFixed(1)}萬
+                    </div>
+                    <div class="sub">${diffPercent > 0 ? '+' : ''}${diffPercent.toFixed(0)}%</div>
+                </div>
+            `;
+        }
+        
+        updateCalculator();
+        
+        // 情境分析器
+        const scenarios = {
+            conservative: {weekday: 0.063, friday: 0.028, saturday: 0.345, sunday: 0.310, holiday: 1.0},
+            median: {weekday: 0.254, friday: 0.641, saturday: 1.0, sunday: 1.0, holiday: 1.0},
+            average: {weekday: 0.331, friday: 0.638, saturday: 0.905, sunday: 0.843, holiday: 1.0},
+            optimistic: {weekday: 1.0, friday: 1.0, saturday: 1.0, sunday: 1.077, holiday: 1.0}
+        };
+        
+        const pricing = {
+            plan1: {
+                weekday: 650, 
+                weekend: 850,
+                weekdayExtra: 450,  // 加人票價
+                weekendExtra: 600   // 加人票價
+            },
+            plan2: {
+                weekday: 600, 
+                weekend: 800,
+                weekdayExtra: 450,  // 加人票價
+                weekendExtra: 600   // 加人票價
+            }
+        };
+        
+        const seats = {
+            original: {tables: 32, baseCapacity: 142, extraCapacity: 0},
+            c: {tables: 19, baseCapacity: 140, extraCapacity: 50}
+        };
+        
+        let extraPercent = 0; // 加人比例 0-100
+        
+        let currentState = {
+            scenario: 'median',
+            pricing: 'plan1',
+            seats: 'c',
+            commission: 'ladder'
+        };
+        
+        // 加人滑桿功能
+        const extraSlider = document.getElementById('extra-slider');
+        const extraSliderSection = document.getElementById('extra-slider-section');
+        
+        function updateExtraDisplay() {
+            const maxExtra = seats[currentState.seats].extraCapacity;
+            const extraPeople = Math.round(maxExtra * extraPercent / 100);
+            document.getElementById('extra-percent-display').textContent = extraPercent + '%';
+            document.getElementById('extra-people-display').textContent = extraPeople;
+        }
+        
+        function setExtraPreset(percent) {
+            extraPercent = percent;
+            extraSlider.value = percent;
+            updateExtraDisplay();
+            updateScenario();
+        }
+        
+        extraSlider.addEventListener('input', function() {
+            extraPercent = parseInt(this.value);
+            updateExtraDisplay();
+            updateScenario();
+        });
+        
+        function toggleExtraSlider() {
+            if (currentState.seats === 'original') {
+                extraSliderSection.style.display = 'none';
+                extraPercent = 0;
+            } else {
+                extraSliderSection.style.display = 'block';
+            }
+            updateExtraDisplay();
+        }
+        
+        function updateScenario() {
+            const scenario = scenarios[currentState.scenario];
+            const price = pricing[currentState.pricing];
+            const seat = seats[currentState.seats];
+            
+            const sessions = [
+                {type: '平日一~四', count: 21, rate: scenario.weekday, basePrice: price.weekday, extraPrice: price.weekdayExtra},
+                {type: '週五', count: 8, rate: scenario.friday, basePrice: price.weekend, extraPrice: price.weekendExtra},
+                {type: '週六', count: 10, rate: scenario.saturday, basePrice: price.weekend, extraPrice: price.weekendExtra},
+                {type: '週日', count: 11, rate: scenario.sunday, basePrice: price.weekend, extraPrice: price.weekendExtra},
+                {type: '連假非六日', count: 2, rate: scenario.holiday, basePrice: price.weekend, extraPrice: price.weekendExtra}
+            ];
+            
+            let totalFoodRevenue = 0;      // 餐飲收入
+            let totalBaseTicketRevenue = 0;  // 基礎票價收入
+            let totalExtraTicketRevenue = 0; // 加人票價收入
+            let tbody = '';
+            
+            sessions.forEach(s => {
+                const soldTables = seat.tables * s.rate;
+                // 計算人數
+                const basePeople = s.rate * seat.baseCapacity;
+                const extraPeople = s.rate * (seat.extraCapacity * extraPercent / 100);
+                const totalPeople = basePeople + extraPeople;
+                
+                // 餐飲收入：全部人 × 餐飲價
+                const foodRevenue = totalPeople * s.basePrice;
+                
+                // 票價收入：原始桌位 + 加人
+                const baseTicketRevenue = basePeople * s.extraPrice;  // 基礎140人的票價
+                const extraTicketRevenue = extraPeople * s.extraPrice; // 加人的票價
+                const totalTicketRevenue = totalPeople * s.extraPrice; // 總票價 = 總人數 × 票價
+                
+                totalFoodRevenue += foodRevenue * s.count;
+                totalBaseTicketRevenue += baseTicketRevenue * s.count;
+                totalExtraTicketRevenue += extraTicketRevenue * s.count;
+                
+                // 生成計算公式文字
+                let formulaText = '';
+                if (seat.extraCapacity > 0) {
+                    formulaText = `餐飲: ${totalPeople.toFixed(1)}人×$${s.basePrice} | 票價: ${totalPeople.toFixed(1)}人×$${s.extraPrice}`;
+                } else {
+                    formulaText = `餐飲: ${totalPeople.toFixed(1)}人×$${s.basePrice} | 票價: ${basePeople.toFixed(1)}人×$${s.extraPrice}`;
+                }
+                
+                tbody += `
+                    <tr>
+                        <td>${s.type}</td>
+                        <td>${s.count}</td>
+                        <td>${(s.rate * 100).toFixed(1)}%</td>
+                        <td style="font-size: 11px;">${formulaText}</td>
+                        <td>${foodRevenue.toLocaleString()}元</td>
+                        <td>${totalTicketRevenue.toLocaleString()}元</td>
+                    </tr>
+                `;
+            });
+            
+            const foodRevenueWan = totalFoodRevenue / 10000;
+            const baseTicketRevenueWan = totalBaseTicketRevenue / 10000;
+            const extraTicketRevenueWan = totalExtraTicketRevenue / 10000;
+            const totalTicketWan = baseTicketRevenueWan + extraTicketRevenueWan;
+            
+            // 年度營收 = 餐飲收入（抽成基礎）
+            const annualRevenue = foodRevenueWan;
+            
+            // 根據選擇的抽成方案計算
+            let commissionRate;
+            if (currentState.commission === 'original') {
+                commissionRate = 0.15;
+            } else {
+                commissionRate = getLadderCommission(annualRevenue);
+            }
+            
+            const annualCommission = annualRevenue * commissionRate;
+            
+            document.getElementById('scenario-tbody').innerHTML = tbody;
+            document.getElementById('scenario-summary').innerHTML = `
+                <div class="big-number">
+                    <div class="label">餐飲收入（年度）</div>
+                    <div class="value">${foodRevenueWan.toFixed(0)}萬</div>
+                    <div class="detail">平日$${price.weekday} / 假日$${price.weekend}</div>
+                </div>
+                <div class="big-number">
+                    <div class="label">票價總計（含加人）</div>
+                    <div class="value">${totalTicketWan.toFixed(0)}萬</div>
+                    <div class="detail">基礎 ${baseTicketRevenueWan.toFixed(0)} + 加人 ${extraTicketRevenueWan.toFixed(0)}</div>
+                </div>
+                <div class="big-number">
+                    <div class="label">年度抽成（付樂天）</div>
+                    <div class="value">${annualCommission.toFixed(0)}萬</div>
+                    <div class="detail">${(commissionRate * 100).toFixed(0)}% (基於餐飲收入)</div>
+                </div>
+            `;
+        }
+        
+        document.querySelectorAll('.scenario-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const type = this.dataset.type;
+                const value = this.dataset.value;
+                
+                document.querySelectorAll(`[data-type="${type}"]`).forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                currentState[type] = value;
+                
+                // 切換桌位時，處理加人滑桿顯示
+                if (type === 'seats') {
+                    toggleExtraSlider();
+                }
+                
+                updateScenario();
+            });
+        });
+        
+        // 初始化
+        toggleExtraSlider();
+        updateScenario();
+    </script>
+</body>
+</html>
